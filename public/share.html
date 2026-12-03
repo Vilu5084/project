@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shared Text | Clean My Text</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">≈</span><span>Clean My Text</span></a>
+    </header>
+    <main class="container">
+      <section class="share-page">
+        <p class="eyebrow">SHARED RESULT</p>
+        <h1>Text in a new expression</h1>
+        <div id="shareLoading" class="loading">Loading the result...</div>
+        <div id="shareResult" class="compare-grid" hidden>
+          <article><h2>Before</h2><p id="shareOriginal"></p></article>
+          <article><h2>After</h2><p id="shareRewritten"></p></article>
+        </div>
+      </section>
+    </main>
+    <script src="/share.js"></script>
+  </body>
+</html>

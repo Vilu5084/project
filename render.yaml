@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: clean-my-text
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CNU_API_KEY
+        sync: false
+      - key: CNU_API_MODEL
+        value: claude-sonnet-5
+      - key: CNU_API_BASE_URL
+        value: https://factchat-cloud.mindlogic.ai/v1/gateway
+      - key: SITE_PASSWORD
+        sync: false

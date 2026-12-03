@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090f20" />
+    <meta name="description" content="Clean My Text — an expressive, Aquarius-inspired text editor." />
+    <title>Clean My Text</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Clean My Text — Home">
+        <span class="brand-mark" aria-hidden="true">≈</span>
+        <span>Clean My Text</span>
+      </a>
+      <span class="status-pill"><span class="status-dot"></span> Online</span>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR THOUGHT · YOUR UNIVERSE</p>
+          <h1>Let every word<br /><span>flow freely.</span></h1>
+          <p class="hero-description">Bring clarity to your writing. Keep your voice.<br />Find the perfect tone in a few clicks.</p>
+          <div class="hero-note"><span class="note-spark">✳</span> Made for minds that think differently</div>
+        </div>
+        <div class="orbit-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="orbit-core">♒</div>
+          <span class="orbit-star star-one">✦</span>
+          <span class="orbit-star star-two">✧</span>
+          <span class="orbit-star star-three">·</span>
+          <span class="orbit-caption">AQUARIUS<br />AIR SIGN · 01</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Text editor">
+        <aside class="controls">
+          <p class="section-kicker">01 <span>SETTINGS</span></p>
+          <label for="mode">Improve with</label>
+          <div class="mode-list" id="mode" role="radiogroup" aria-label="Rewrite mode">
+            <button class="mode active" type="button" data-mode="natural" role="radio" aria-checked="true">
+              <span class="mode-icon">✦</span>
+              <span><strong>Natural Rewrite</strong><small>Clear and easy to read</small></span>
+            </button>
+            <button class="mode" type="button" data-mode="cleaner" role="radio" aria-checked="false">
+              <span class="mode-icon">◇</span>
+              <span><strong>AI Expression Cleaner</strong><small>Remove repetitive phrasing</small></span>
+            </button>
+            <button class="mode" type="button" data-mode="grammar" role="radio" aria-checked="false">
+              <span class="mode-icon">✓</span>
+              <span><strong>Grammar Correction</strong><small>Fix grammar and structure</small></span>
+            </button>
+            <button class="mode" type="button" data-mode="simplify" role="radio" aria-checked="false">
+              <span class="mode-icon">≡</span>
+              <span><strong>Text Simplifier</strong><small>Shorter and easier</small></span>
+            </button>
+          </div>
+
+          <label for="tone">Tone</label>
+          <select id="tone">
+            <option value="original">Original</option>
+            <option value="academic">Academic</option>
+            <option value="casual">Casual</option>
+            <option value="professional">Professional</option>
+          </select>
+          <details class="voice-card">
+            <summary><span class="voice-icon" aria-hidden="true">✦</span><span><strong>Keep my writing voice</strong><small>Use a sample to guide your rewrite</small></span></summary>
+            <label for="styleSample">A sample of your writing</label>
+            <textarea id="styleSample" class="voice-sample" maxlength="3000" placeholder="Paste a few sentences you've written..."></textarea>
+            <div class="voice-meta"><span id="styleSampleCount">0 / 3,000</span></div>
+            <p class="voice-note">Sent to CNU AI for this rewrite. Clean My Text won't save it or add it to share links.</p>
+          </details>
+          <div class="sidebar-foot"><span>♒</span><p>Fresh perspective.<br />Precise meaning.</p></div>
+        </aside>
+
+        <div class="editor-area">
+          <div class="editor-head">
+            <div class="tabs" role="tablist" aria-label="Editor view">
+              <button class="tab active" type="button" role="tab" data-panel="edit">Editor</button>
+              <button class="tab" type="button" role="tab" data-panel="compare">Compare</button>
+            </div>
+            <span id="charCount">0 / 10 000</span>
+          </div>
+
+          <div id="editPanel" class="panel active">
+            <div class="text-grid">
+              <div class="text-card">
+                <div class="text-card-title"><span class="card-dot dot-source"></span> YOUR TEXT</div>
+                <textarea id="inputText" maxlength="10000" placeholder="Paste your text, idea, or draft here..."></textarea>
+              </div>
+              <div class="text-card result-card">
+                <div class="text-card-title"><span class="card-dot dot-result"></span> NEW EXPRESSION</div>
+                <div id="outputText" class="output" aria-live="polite">
+                  <span class="placeholder">Your improved text will appear here—clearer, without losing your voice.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="comparePanel" class="panel">
+            <div class="compare-grid">
+              <article><h2>Before</h2><p id="beforeText"></p></article>
+              <article><h2>After</h2><p id="afterText"></p></article>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="rewriteButton" class="primary" type="button">
+              <span>Improve Text</span><span aria-hidden="true">↗</span>
+            </button>
+            <button id="copyButton" class="secondary" type="button" disabled>Copy</button>
+            <button id="shareButton" class="secondary" type="button" disabled>Share</button>
+            <span class="action-hint">Your style. Just clearer.</span>
+          </div>
+          <p id="message" class="message" role="status"></p>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
