@@ -11,8 +11,14 @@ const message = document.querySelector("#message");
 const styleSample = document.querySelector("#styleSample");
 const styleSampleCount = document.querySelector("#styleSampleCount");
 
+function resizeInputToContent() {
+  inputText.style.height = "359px";
+  inputText.style.height = `${Math.max(359, inputText.scrollHeight)}px`;
+}
+
 inputText.addEventListener("input", () => {
   charCount.textContent = `${inputText.value.length.toLocaleString("en-US")} / 10,000`;
+  resizeInputToContent();
 });
 
 styleSample.addEventListener("input", () => {
@@ -74,6 +80,7 @@ rewriteButton.addEventListener("click", async () => {
     lastResult = data;
     outputText.className = "output";
     outputText.textContent = data.rewritten;
+    outputText.scrollTop = 0;
     document.querySelector("#beforeText").textContent = data.original;
     document.querySelector("#afterText").textContent = data.rewritten;
     copyButton.disabled = false;
