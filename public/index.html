@@ -14,7 +14,10 @@
         <span class="brand-mark" aria-hidden="true">≈</span>
         <span>Clean My Text</span>
       </a>
-      <span class="status-pill"><span class="status-dot"></span> Online</span>
+      <span class="status-pill" id="serverStatus" data-state="checking" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="serverStatusText">Checking server…</span>
+      </span>
     </header>
 
     <main class="container">

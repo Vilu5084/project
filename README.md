@@ -11,6 +11,7 @@
 - Tone: Original, Academic, Casual, Professional
 - 원본/수정 결과 비교
 - 내 글 샘플을 참고해 문체를 유지하는 재작성 (CNU AI 사용 시)
+- 서버 연결 상태 및 AI/데모 모드 표시
 - 복사하기
 - 고유 공유 링크
 - MongoDB 연결 시 영구 저장, 미설정 시 메모리 저장

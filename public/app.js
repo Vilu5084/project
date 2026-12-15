@@ -10,6 +10,45 @@ const shareButton = document.querySelector("#shareButton");
 const message = document.querySelector("#message");
 const styleSample = document.querySelector("#styleSample");
 const styleSampleCount = document.querySelector("#styleSampleCount");
+const serverStatus = document.querySelector("#serverStatus");
+const serverStatusText = document.querySelector("#serverStatusText");
+
+function setServerStatus(state, label) {
+  serverStatus.dataset.state = state;
+  serverStatusText.textContent = label;
+}
+
+function setAvailableStatus(aiEnabled) {
+  setServerStatus(
+    aiEnabled ? "ai" : "demo",
+    aiEnabled ? "Online · AI ready" : "Online · Demo mode",
+  );
+}
+
+async function checkServerStatus() {
+  if (!navigator.onLine) {
+    setServerStatus("offline", "Server unavailable");
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/health", { cache: "no-store" });
+    if (!response.ok) throw new Error("Health check failed.");
+
+    const health = await response.json();
+    if (health.status !== "ok" || typeof health.ai !== "boolean") {
+      throw new Error("Invalid health check response.");
+    }
+
+    setAvailableStatus(health.ai);
+  } catch {
+    setServerStatus("offline", "Server unavailable");
+  }
+}
+
+void checkServerStatus();
+window.addEventListener("online", checkServerStatus);
+window.addEventListener("offline", () => setServerStatus("offline", "Server unavailable"));
 
 function resizeInputToContent() {
   inputText.style.height = "359px";
@@ -78,6 +117,7 @@ rewriteButton.addEventListener("click", async () => {
     if (!response.ok) throw new Error(data.error || data.detail || "Unable to improve the text. Please try again.");
 
     lastResult = data;
+    if (typeof data.aiPowered === "boolean") setAvailableStatus(data.aiPowered);
     outputText.className = "output";
     outputText.textContent = data.rewritten;
     outputText.scrollTop = 0;

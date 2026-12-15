@@ -98,6 +98,21 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visi
   box-shadow: 0 0 12px rgba(118, 228, 230, .9);
 }
 
+.status-pill[data-state="checking"] .status-dot,
+.status-pill[data-state="demo"] .status-dot {
+  background: #f2c879;
+  box-shadow: 0 0 10px rgba(242, 200, 121, .65);
+}
+
+.status-pill[data-state="offline"] {
+  color: #ffa9b4;
+}
+
+.status-pill[data-state="offline"] .status-dot {
+  background: #ff7487;
+  box-shadow: 0 0 10px rgba(255, 116, 135, .7);
+}
+
 .container { width: min(1200px, 90vw); margin: 0 auto; }
 
 .hero {
