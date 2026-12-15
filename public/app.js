@@ -12,6 +12,11 @@ const styleSample = document.querySelector("#styleSample");
 const styleSampleCount = document.querySelector("#styleSampleCount");
 const serverStatus = document.querySelector("#serverStatus");
 const serverStatusText = document.querySelector("#serverStatusText");
+const shareMenu = document.querySelector("#shareMenu");
+const shareTelegram = document.querySelector("#shareTelegram");
+const shareEmail = document.querySelector("#shareEmail");
+const copyShareLink = document.querySelector("#copyShareLink");
+let shareUrl = "";
 
 function setServerStatus(state, label) {
   serverStatus.dataset.state = state;
@@ -164,13 +169,53 @@ shareButton.addEventListener("click", async () => {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not create a share link.");
 
-    const url = new URL(data.url, location.origin).href;
-    await navigator.clipboard?.writeText(url);
+    shareUrl = new URL(data.url, location.origin).href;
     window.history.replaceState({}, "", data.url);
+    shareTelegram.href = `https://t.me/share/url?${new URLSearchParams({
+      url: shareUrl,
+      text: "Check out my improved text on Clean My Text.",
+    })}`;
+    shareEmail.href = `mailto:?${new URLSearchParams({
+      subject: "Text shared from Clean My Text",
+      body: `Check out my improved text:\n${shareUrl}`,
+    })}`;
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: "Clean My Text",
+          text: "Check out my improved text.",
+          url: shareUrl,
+        });
+        shareMenu.hidden = true;
+        message.style.color = "#76e4e6";
+        message.textContent = "Shared successfully.";
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") {
+          message.textContent = "Sharing canceled.";
+          return;
+        }
+      }
+    }
+
+    shareMenu.hidden = false;
     message.style.color = "#76e4e6";
-    message.textContent = `Share link ready: ${url}`;
+    message.textContent = "Choose an app or copy the share link.";
   } catch (error) {
     message.style.color = "#b54b4b";
     message.textContent = error.message;
+  }
+});
+
+copyShareLink.addEventListener("click", async () => {
+  if (!shareUrl) return;
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    message.style.color = "#76e4e6";
+    message.textContent = "Share link copied.";
+  } catch (_error) {
+    message.style.color = "#b54b4b";
+    message.textContent = "Could not copy. Check your browser permissions.";
   }
 });

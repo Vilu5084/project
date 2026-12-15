@@ -312,6 +312,10 @@ textarea::-webkit-scrollbar-thumb,
 .secondary:hover:not(:disabled) { border-color: rgba(118, 228, 230, .38); color: var(--cyan); background: rgba(118, 228, 230, .06); }
 .secondary:disabled { opacity: .42; cursor: not-allowed; }
 .action-hint { margin-left: auto; color: #697891; font-size: 9px; }
+.share-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 0 19px 12px; color: #8796b0; font-size: 11px; }
+.share-menu[hidden] { display: none; }
+.share-menu a, .share-menu button { padding: 0; border: 0; color: var(--cyan); background: none; font: inherit; text-decoration: underline; cursor: pointer; }
+.share-menu a:focus-visible, .share-menu button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .message { min-height: 18px; margin: -4px 20px 10px; color: #ffa9b4; font-size: 11px; }
 
 .share-page { max-width: 900px; margin: 70px auto; }
@@ -355,6 +359,7 @@ textarea::-webkit-scrollbar-thumb,
   .mode-list { grid-template-columns: 1fr; }
   .editor-head { padding: 0 15px; }
   .actions { flex-wrap: wrap; padding: 13px 15px; }
+  .share-menu { padding-right: 15px; padding-left: 15px; }
   .primary { width: 100%; }
   .action-hint { display: none; }
   .message { margin-right: 15px; margin-left: 15px; }
