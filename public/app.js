@@ -16,6 +16,8 @@ const shareMenu = document.querySelector("#shareMenu");
 const shareTelegram = document.querySelector("#shareTelegram");
 const shareEmail = document.querySelector("#shareEmail");
 const copyShareLink = document.querySelector("#copyShareLink");
+const analyzeButton = document.querySelector("#analyzeButton");
+const analysisResult = document.querySelector("#analysisResult");
 let shareUrl = "";
 
 function setServerStatus(state, label) {
@@ -88,6 +90,92 @@ document.querySelectorAll(".tab").forEach((tab) => {
     document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
     document.querySelector(`#${tab.dataset.panel}Panel`).classList.add("active");
   });
+});
+
+function appendHighlightedText(element, text, matches) {
+  let position = 0;
+  for (const match of matches) {
+    if (match.start < position) continue;
+    element.append(document.createTextNode(text.slice(position, match.start)));
+    const mark = document.createElement("mark");
+    mark.textContent = text.slice(match.start, match.end);
+    mark.title = "Common stylistic pattern; not proof of AI authorship.";
+    element.append(mark);
+    position = match.end;
+  }
+  element.append(document.createTextNode(text.slice(position)));
+}
+
+function renderAnalysis(result) {
+  analysisResult.replaceChildren();
+
+  if (!result.enoughText) {
+    const note = document.createElement("p");
+    note.className = "analysis-empty";
+    note.textContent = "Add at least 100 characters and three sentences for a more useful style check.";
+    analysisResult.append(note);
+    return;
+  }
+
+  const heading = document.createElement("h3");
+  heading.className = "analysis-score";
+  const label = document.createElement("span");
+  label.textContent = "AI-like style signal score";
+  const score = document.createElement("strong");
+  score.textContent = `${result.score}/100`;
+  heading.append(label, score);
+  analysisResult.append(heading);
+
+  const meter = document.createElement("div");
+  meter.className = "analysis-meter";
+  meter.setAttribute("role", "meter");
+  meter.setAttribute("aria-label", "AI-like style signal score");
+  meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", "100");
+  meter.setAttribute("aria-valuenow", String(result.score));
+  const fill = document.createElement("span");
+  fill.style.width = `${result.score}%`;
+  meter.append(fill);
+  analysisResult.append(meter);
+
+  const caveat = document.createElement("p");
+  caveat.className = "analysis-caveat";
+  caveat.textContent = "This is an experimental style score, not the percentage of text written by AI. Human writing can show these patterns, and AI writing may not. The text is analyzed in your browser and is not sent to the server.";
+  analysisResult.append(caveat);
+
+  if (result.signals.length) {
+    const list = document.createElement("ul");
+    list.className = "analysis-signals";
+    for (const signal of result.signals) {
+      const item = document.createElement("li");
+      item.textContent = signal;
+      list.append(item);
+    }
+    analysisResult.append(list);
+  } else {
+    const note = document.createElement("p");
+    note.className = "analysis-caveat";
+    note.textContent = "No common style signals were found. This does not prove that the text was written by a person.";
+    analysisResult.append(note);
+  }
+
+  const paragraphs = document.createElement("div");
+  paragraphs.className = "analysis-paragraphs";
+  result.paragraphs.forEach((paragraph, index) => {
+    const article = document.createElement("article");
+    article.className = "analysis-paragraph";
+    const title = document.createElement("h3");
+    title.textContent = `Section ${index + 1} · ${paragraph.matches.length} highlighted phrase${paragraph.matches.length === 1 ? "" : "s"}`;
+    const content = document.createElement("p");
+    appendHighlightedText(content, paragraph.text, paragraph.matches);
+    article.append(title, content);
+    paragraphs.append(article);
+  });
+  analysisResult.append(paragraphs);
+}
+
+analyzeButton.addEventListener("click", () => {
+  renderAnalysis(window.CleanMyTextStyleAnalysis.analyzeText(inputText.value));
 });
 
 rewriteButton.addEventListener("click", async () => {
