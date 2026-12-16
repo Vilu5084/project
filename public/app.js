@@ -19,6 +19,7 @@ const shareEmail = document.querySelector("#shareEmail");
 const copyShareLink = document.querySelector("#copyShareLink");
 const analyzeButton = document.querySelector("#analyzeButton");
 const analysisResult = document.querySelector("#analysisResult");
+const cnuAssessmentResult = document.querySelector("#cnuAssessmentResult");
 let shareUrl = "";
 
 function setServerStatus(state, label) {
@@ -148,7 +149,7 @@ function renderAnalysis(result) {
 
   const caveat = document.createElement("p");
   caveat.className = "analysis-caveat";
-  caveat.textContent = "This is an experimental style score, not the percentage of text written by AI. Human writing can show these patterns, and AI writing may not. The text is analyzed in your browser and is not sent to the server.";
+  caveat.textContent = "This experimental local score counts a few predefined style patterns. It is not the percentage of text written by AI; human and AI writing can both show these patterns.";
   analysisResult.append(caveat);
 
   if (result.signals.length) {
@@ -182,8 +183,87 @@ function renderAnalysis(result) {
   analysisResult.append(paragraphs);
 }
 
-analyzeButton.addEventListener("click", () => {
-  renderAnalysis(window.CleanMyTextStyleAnalysis.analyzeText(analysisInput.value));
+function renderCnuAssessment(assessment) {
+  cnuAssessmentResult.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.className = "analysis-score";
+  const label = document.createElement("span");
+  label.textContent = "CNU AI style estimate";
+  const score = document.createElement("strong");
+  score.textContent = `${assessment.score}/100`;
+  heading.append(label, score);
+  cnuAssessmentResult.append(heading);
+
+  const summary = document.createElement("p");
+  summary.className = "analysis-caveat";
+  summary.textContent = assessment.summary;
+  cnuAssessmentResult.append(summary);
+
+  const caveat = document.createElement("p");
+  caveat.className = "analysis-caveat";
+  caveat.textContent = "This is an AI model's approximate judgment of writing style, not a probability or proof of AI authorship.";
+  cnuAssessmentResult.append(caveat);
+
+  if (!assessment.signals.length) return;
+
+  const list = document.createElement("ul");
+  list.className = "analysis-signals";
+  for (const signal of assessment.signals) {
+    const item = document.createElement("li");
+    const quote = document.createElement("blockquote");
+    const mark = document.createElement("mark");
+    mark.textContent = signal.excerpt;
+    quote.append(mark);
+    const reason = document.createElement("p");
+    reason.className = "cnu-assessment-reason";
+    reason.textContent = signal.reason;
+    item.append(quote, reason);
+    list.append(item);
+  }
+  cnuAssessmentResult.append(list);
+}
+
+analyzeButton.addEventListener("click", async () => {
+  const text = analysisInput.value;
+  const localAssessment = window.CleanMyTextStyleAnalysis.analyzeText(text);
+  renderAnalysis(localAssessment);
+  cnuAssessmentResult.replaceChildren();
+
+  if (!localAssessment.enoughText) {
+    const note = document.createElement("p");
+    note.className = "analysis-empty";
+    note.textContent = "Add at least 100 characters and three sentences before requesting the CNU AI review.";
+    cnuAssessmentResult.append(note);
+    return;
+  }
+
+  analyzeButton.disabled = true;
+  analyzeButton.textContent = "Checking with CNU AI...";
+  const pending = document.createElement("p");
+  pending.className = "analysis-empty";
+  pending.textContent = "Sending the text to CNU API for an approximate second opinion...";
+  cnuAssessmentResult.append(pending);
+
+  try {
+    const response = await fetch("/api/analyze-style", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "CNU AI assessment could not be completed.");
+    renderCnuAssessment(data);
+  } catch (error) {
+    cnuAssessmentResult.replaceChildren();
+    const note = document.createElement("p");
+    note.className = "analysis-empty";
+    note.textContent = error.message;
+    cnuAssessmentResult.append(note);
+  } finally {
+    analyzeButton.disabled = false;
+    analyzeButton.textContent = "Run local + CNU AI check";
+  }
 });
 
 rewriteButton.addEventListener("click", async () => {
