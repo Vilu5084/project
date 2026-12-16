@@ -116,10 +116,13 @@
               <p class="section-kicker">STYLE ANALYSIS</p>
               <h2>AI-like writing signals</h2>
               <p>This on-device check looks for a few common wording and structure patterns. It cannot determine who wrote a text.</p>
+              <label class="analysis-label" for="analysisInput">Text to check</label>
+              <textarea id="analysisInput" maxlength="10000" placeholder="Paste or type your text here..."></textarea>
+              <p class="analysis-hint">This field stays in sync with the Editor tab.</p>
               <button id="analyzeButton" class="primary" type="button">Check AI-like style</button>
             </div>
             <div id="analysisResult" class="analysis-result" aria-live="polite">
-              <p class="analysis-empty">Enter at least a few sentences in the editor, then run the check.</p>
+              <p class="analysis-empty">Enter at least a few sentences above, then run the check.</p>
             </div>
           </div>
 

@@ -254,6 +254,9 @@ textarea.voice-sample { display: block; width: calc(100% - 18px); height: 94px; 
 .ai-check-intro h2 { margin: 0 0 10px; font-size: 20px; font-weight: 600; }
 .ai-check-intro > p:not(.section-kicker) { max-width: 650px; color: #98a7bf; font-size: 12px; line-height: 1.7; }
 .ai-check-intro .section-kicker { margin: 0 0 12px; }
+.analysis-label { display: block; margin: 18px 0 8px; color: #b1bed4; font-size: 11px; font-weight: 600; }
+#analysisInput { display: block; width: 100%; min-height: 180px; margin: 0; padding: 14px; resize: vertical; overflow-y: auto !important; border: 1px solid var(--line); border-radius: 8px; background: rgba(9, 15, 32, .42); }
+.ai-check-intro .analysis-hint { margin: 6px 0 0; color: #7887a1; font-size: 10px; }
 .ai-check-intro .primary { margin-top: 12px; }
 .analysis-result { margin-top: 24px; }
 .analysis-empty { color: #8392aa; font-size: 12px; }

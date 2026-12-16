@@ -2,6 +2,7 @@ let selectedMode = "natural";
 let lastResult = null;
 
 const inputText = document.querySelector("#inputText");
+const analysisInput = document.querySelector("#analysisInput");
 const outputText = document.querySelector("#outputText");
 const charCount = document.querySelector("#charCount");
 const rewriteButton = document.querySelector("#rewriteButton");
@@ -57,15 +58,20 @@ void checkServerStatus();
 window.addEventListener("online", checkServerStatus);
 window.addEventListener("offline", () => setServerStatus("offline", "Server unavailable"));
 
-function resizeInputToContent() {
-  inputText.style.height = "359px";
-  inputText.style.height = `${Math.max(359, inputText.scrollHeight)}px`;
+function resizeInputToContent(textarea, minHeight) {
+  textarea.style.height = `${minHeight}px`;
+  textarea.style.height = `${Math.max(minHeight, textarea.scrollHeight)}px`;
 }
 
-inputText.addEventListener("input", () => {
-  charCount.textContent = `${inputText.value.length.toLocaleString("en-US")} / 10,000`;
-  resizeInputToContent();
-});
+function syncTextInputs(source, target) {
+  target.value = source.value;
+  charCount.textContent = `${source.value.length.toLocaleString("en-US")} / 10,000`;
+  resizeInputToContent(inputText, 359);
+  resizeInputToContent(analysisInput, 180);
+}
+
+inputText.addEventListener("input", () => syncTextInputs(inputText, analysisInput));
+analysisInput.addEventListener("input", () => syncTextInputs(analysisInput, inputText));
 
 styleSample.addEventListener("input", () => {
   styleSampleCount.textContent = `${styleSample.value.length.toLocaleString("en-US")} / 3,000`;
@@ -89,6 +95,8 @@ document.querySelectorAll(".tab").forEach((tab) => {
     tab.classList.add("active");
     document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
     document.querySelector(`#${tab.dataset.panel}Panel`).classList.add("active");
+    if (tab.dataset.panel === "aiCheck") resizeInputToContent(analysisInput, 180);
+    if (tab.dataset.panel === "edit") resizeInputToContent(inputText, 359);
   });
 });
 
@@ -175,7 +183,7 @@ function renderAnalysis(result) {
 }
 
 analyzeButton.addEventListener("click", () => {
-  renderAnalysis(window.CleanMyTextStyleAnalysis.analyzeText(inputText.value));
+  renderAnalysis(window.CleanMyTextStyleAnalysis.analyzeText(analysisInput.value));
 });
 
 rewriteButton.addEventListener("click", async () => {
