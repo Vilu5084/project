@@ -258,7 +258,6 @@ textarea.voice-sample { display: block; width: calc(100% - 18px); height: 94px; 
 #analysisInput { display: block; width: 100%; min-height: 180px; margin: 0; padding: 14px; resize: vertical; overflow-y: auto !important; border: 1px solid var(--line); border-radius: 8px; background: rgba(9, 15, 32, .42); }
 .ai-check-intro .analysis-hint { margin: 6px 0 0; color: #7887a1; font-size: 10px; }
 .ai-check-intro .primary { margin-top: 12px; }
-.analysis-result { margin-top: 24px; }
 .analysis-empty { color: #8392aa; font-size: 12px; }
 .analysis-score { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 14px; }
 .analysis-score strong { color: var(--cyan); font-family: "DM Mono", monospace; font-size: 24px; }
@@ -266,11 +265,6 @@ textarea.voice-sample { display: block; width: calc(100% - 18px); height: 94px; 
 .analysis-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--violet)); }
 .analysis-caveat { color: #9aa8c2; font-size: 11px; line-height: 1.7; }
 .analysis-signals { margin: 18px 0; padding-left: 20px; color: #c3cee0; font-size: 12px; line-height: 1.8; }
-.analysis-paragraphs { display: grid; gap: 10px; margin-top: 20px; }
-.analysis-paragraph { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: rgba(159, 181, 224, .035); }
-.analysis-paragraph h3 { margin: 0 0 8px; color: #aab8ce; font-size: 10px; font-weight: 600; }
-.analysis-paragraph p { margin: 0; color: #dce5f3; font-size: 12px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
-.analysis-paragraph mark { border-radius: 3px; color: #fff3cc; background: rgba(242, 200, 121, .2); box-shadow: inset 0 -1px rgba(242, 200, 121, .65); }
 .cnu-assessment-result { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
 .cnu-assessment-result blockquote { margin: 10px 0 4px; color: #dce5f3; font-size: 12px; line-height: 1.7; }
 .cnu-assessment-result blockquote mark { border-radius: 3px; color: #fff3cc; background: rgba(157, 138, 255, .22); box-shadow: inset 0 -1px rgba(157, 138, 255, .7); }

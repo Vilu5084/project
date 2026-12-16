@@ -18,7 +18,6 @@ const shareTelegram = document.querySelector("#shareTelegram");
 const shareEmail = document.querySelector("#shareEmail");
 const copyShareLink = document.querySelector("#copyShareLink");
 const analyzeButton = document.querySelector("#analyzeButton");
-const analysisResult = document.querySelector("#analysisResult");
 const cnuAssessmentResult = document.querySelector("#cnuAssessmentResult");
 let shareUrl = "";
 
@@ -101,88 +100,6 @@ document.querySelectorAll(".tab").forEach((tab) => {
   });
 });
 
-function appendHighlightedText(element, text, matches) {
-  let position = 0;
-  for (const match of matches) {
-    if (match.start < position) continue;
-    element.append(document.createTextNode(text.slice(position, match.start)));
-    const mark = document.createElement("mark");
-    mark.textContent = text.slice(match.start, match.end);
-    mark.title = "Common stylistic pattern; not proof of AI authorship.";
-    element.append(mark);
-    position = match.end;
-  }
-  element.append(document.createTextNode(text.slice(position)));
-}
-
-function renderAnalysis(result) {
-  analysisResult.replaceChildren();
-
-  if (!result.enoughText) {
-    const note = document.createElement("p");
-    note.className = "analysis-empty";
-    note.textContent = "Add at least 100 characters and three sentences for a more useful style check.";
-    analysisResult.append(note);
-    return;
-  }
-
-  const heading = document.createElement("h3");
-  heading.className = "analysis-score";
-  const label = document.createElement("span");
-  label.textContent = "AI-like style signal score";
-  const score = document.createElement("strong");
-  score.textContent = `${result.score}/100`;
-  heading.append(label, score);
-  analysisResult.append(heading);
-
-  const meter = document.createElement("div");
-  meter.className = "analysis-meter";
-  meter.setAttribute("role", "meter");
-  meter.setAttribute("aria-label", "AI-like style signal score");
-  meter.setAttribute("aria-valuemin", "0");
-  meter.setAttribute("aria-valuemax", "100");
-  meter.setAttribute("aria-valuenow", String(result.score));
-  const fill = document.createElement("span");
-  fill.style.width = `${result.score}%`;
-  meter.append(fill);
-  analysisResult.append(meter);
-
-  const caveat = document.createElement("p");
-  caveat.className = "analysis-caveat";
-  caveat.textContent = "This experimental local score counts a few predefined style patterns. It is not the percentage of text written by AI; human and AI writing can both show these patterns.";
-  analysisResult.append(caveat);
-
-  if (result.signals.length) {
-    const list = document.createElement("ul");
-    list.className = "analysis-signals";
-    for (const signal of result.signals) {
-      const item = document.createElement("li");
-      item.textContent = signal;
-      list.append(item);
-    }
-    analysisResult.append(list);
-  } else {
-    const note = document.createElement("p");
-    note.className = "analysis-caveat";
-    note.textContent = "No common style signals were found. This does not prove that the text was written by a person.";
-    analysisResult.append(note);
-  }
-
-  const paragraphs = document.createElement("div");
-  paragraphs.className = "analysis-paragraphs";
-  result.paragraphs.forEach((paragraph, index) => {
-    const article = document.createElement("article");
-    article.className = "analysis-paragraph";
-    const title = document.createElement("h3");
-    title.textContent = `Section ${index + 1} · ${paragraph.matches.length} highlighted phrase${paragraph.matches.length === 1 ? "" : "s"}`;
-    const content = document.createElement("p");
-    appendHighlightedText(content, paragraph.text, paragraph.matches);
-    article.append(title, content);
-    paragraphs.append(article);
-  });
-  analysisResult.append(paragraphs);
-}
-
 function renderCnuAssessment(assessment) {
   cnuAssessmentResult.replaceChildren();
 
@@ -194,6 +111,18 @@ function renderCnuAssessment(assessment) {
   score.textContent = `${assessment.score}/100`;
   heading.append(label, score);
   cnuAssessmentResult.append(heading);
+
+  const meter = document.createElement("div");
+  meter.className = "analysis-meter";
+  meter.setAttribute("role", "meter");
+  meter.setAttribute("aria-label", "CNU AI style estimate");
+  meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", "100");
+  meter.setAttribute("aria-valuenow", String(assessment.score));
+  const fill = document.createElement("span");
+  fill.style.width = `${assessment.score}%`;
+  meter.append(fill);
+  cnuAssessmentResult.append(meter);
 
   const summary = document.createElement("p");
   summary.className = "analysis-caveat";
@@ -226,15 +155,14 @@ function renderCnuAssessment(assessment) {
 
 analyzeButton.addEventListener("click", async () => {
   const text = analysisInput.value;
-  const localAssessment = window.CleanMyTextStyleAnalysis.analyzeText(text);
-  renderAnalysis(localAssessment);
   cnuAssessmentResult.replaceChildren();
 
-  if (!localAssessment.enoughText) {
+  if (!text.trim()) {
     const note = document.createElement("p");
     note.className = "analysis-empty";
-    note.textContent = "Add at least 100 characters and three sentences before requesting the CNU AI review.";
+    note.textContent = "Paste or type some text before starting the CNU AI check.";
     cnuAssessmentResult.append(note);
+    analysisInput.focus();
     return;
   }
 
@@ -242,7 +170,7 @@ analyzeButton.addEventListener("click", async () => {
   analyzeButton.textContent = "Checking with CNU AI...";
   const pending = document.createElement("p");
   pending.className = "analysis-empty";
-  pending.textContent = "Sending the text to CNU API for an approximate second opinion...";
+  pending.textContent = "Your text was sent to CNU API. This usually takes a few seconds.";
   cnuAssessmentResult.append(pending);
 
   try {
@@ -250,19 +178,27 @@ analyzeButton.addEventListener("click", async () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(25000),
     });
-    const data = await response.json();
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(`CNU AI returned an unreadable response (HTTP ${response.status}).`);
+    }
     if (!response.ok) throw new Error(data.error || "CNU AI assessment could not be completed.");
     renderCnuAssessment(data);
   } catch (error) {
     cnuAssessmentResult.replaceChildren();
     const note = document.createElement("p");
     note.className = "analysis-empty";
-    note.textContent = error.message;
+    note.textContent = error.name === "TimeoutError" || error.name === "AbortError"
+      ? "CNU AI did not respond in time. Please try again later."
+      : error.message;
     cnuAssessmentResult.append(note);
   } finally {
     analyzeButton.disabled = false;
-    analyzeButton.textContent = "Run local + CNU AI check";
+    analyzeButton.textContent = "Check with CNU AI";
   }
 });
 

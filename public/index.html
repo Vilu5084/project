@@ -114,18 +114,15 @@
           <div id="aiCheckPanel" class="panel ai-check-panel">
             <div class="ai-check-intro">
               <p class="section-kicker">STYLE ANALYSIS</p>
-              <h2>AI-like writing signals</h2>
-              <p>Run a local pattern scan and request a CNU AI second opinion. The AI review sends your text to CNU API and cannot determine actual authorship.</p>
+              <h2>CNU AI writing-style estimate</h2>
+              <p>Ask CNU AI to assess whether the writing style resembles common AI-generated text. The estimate is not proof of authorship.</p>
               <label class="analysis-label" for="analysisInput">Text to check</label>
               <textarea id="analysisInput" maxlength="10000" placeholder="Paste or type your text here..."></textarea>
               <p class="analysis-hint">This field stays in sync with the Editor tab.</p>
-              <button id="analyzeButton" class="primary" type="button">Run local + CNU AI check</button>
-            </div>
-            <div id="analysisResult" class="analysis-result" aria-live="polite">
-              <p class="analysis-empty">Enter at least a few sentences above, then run the check.</p>
+              <button id="analyzeButton" class="primary" type="button">Check with CNU AI</button>
             </div>
             <div id="cnuAssessmentResult" class="cnu-assessment-result" aria-live="polite">
-              <p class="analysis-empty">The CNU AI second opinion will appear here.</p>
+              <p class="analysis-empty">Your assessment will appear here. When you start the check, your text is sent to CNU API.</p>
             </div>
           </div>
 
@@ -148,7 +145,6 @@
       </section>
     </main>
 
-    <script src="/style-analysis.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>

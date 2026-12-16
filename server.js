@@ -163,13 +163,18 @@ function limitAiRequests(req, res, next) {
   next();
 }
 
-async function requestCnuChatCompletion(messages, { temperature, maxTokens }) {
+async function requestCnuChatCompletion(messages, {
+  temperature,
+  maxTokens,
+  timeoutMs = 30000,
+  maxAttempts = 2,
+}) {
   const apiKey = process.env.CNU_API_KEY;
   const model = process.env.CNU_API_MODEL || "claude-sonnet-5";
   const baseUrl = (process.env.CNU_API_BASE_URL || "https://factchat-cloud.mindlogic.ai/v1/gateway").replace(/\/$/, "");
   const url = `${baseUrl}/chat/completions`;
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     let response;
     try {
       response = await fetch(url, {
@@ -184,7 +189,7 @@ async function requestCnuChatCompletion(messages, { temperature, maxTokens }) {
           temperature,
           max_tokens: maxTokens,
         }),
-        signal: AbortSignal.timeout(30000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
       const timedOut = error.name === "TimeoutError";
@@ -218,7 +223,7 @@ async function requestCnuChatCompletion(messages, { temperature, maxTokens }) {
         }
       );
 
-      if (isRetryableStatus(response.status) && attempt === 0) {
+      if (isRetryableStatus(response.status) && attempt + 1 < maxAttempts) {
         console.warn(`CNU API returned ${response.status}; retrying once.`);
         await wait(retryDelay(response, attempt));
         continue;
@@ -271,7 +276,9 @@ async function callCnuStyleAssessment(text) {
 
   const content = await requestCnuChatCompletion(createStyleAssessmentMessages(text), {
     temperature: 0.1,
-    maxTokens: 1200,
+    maxTokens: 700,
+    timeoutMs: 18000,
+    maxAttempts: 1,
   });
 
   try {
